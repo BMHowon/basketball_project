@@ -1,0 +1,110 @@
+<div style="max-width: 420px; margin: 80px auto; padding: 0 15px">
+  <div
+    class="card"
+    style="
+      text-align: center;
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    "
+  >
+    <div style="margin-bottom: 30px">
+      <div style="font-size: 50px; margin-bottom: 10px">🔐</div>
+      <h2 style="font-weight: 900; font-size: 26px; color: #1e293b; margin: 0">
+        CREATE ACCOUNT
+      </h2>
+      <p style="color: #64748b; font-size: 14px; margin-top: 5px">
+        새로운 시뮬레이터 계정을 만듭니다.
+      </p>
+    </div>
+
+    <form action="/register" method="POST" style="text-align: left">
+      <div style="margin-bottom: 18px">
+        <label
+          style="
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 6px;
+          "
+          >원하는 ID</label
+        >
+        <input
+          type="text"
+          name="username"
+          style="
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+          "
+          placeholder="사용할 아이디 입력"
+          required
+        />
+      </div>
+
+      <div style="margin-bottom: 25px">
+        <label
+          style="
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 6px;
+          "
+          >PASSWORD</label
+        >
+        <input
+          type="password"
+          name="password"
+          style="
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+          "
+          placeholder="사용할 비밀번호 입력"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        style="
+          width: 100%;
+          padding: 14px;
+          font-size: 16px;
+          font-weight: 700;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          background: #1e293b;
+        "
+      >
+        가입 완료
+      </button>
+    </form>
+
+    <div
+      style="
+        margin-top: 25px;
+        padding-top: 15px;
+        border-top: 1px dashed #e2e8f0;
+        font-size: 14px;
+        color: #64748b;
+      "
+    >
+      이미 계정이 있으신가요?
+      <a
+        href="/login"
+        style="color: #f97316; font-weight: bold; text-decoration: none"
+        >로그인하러 가기</a
+      >
+    </div>
+  </div>
+</div>

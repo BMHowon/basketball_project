@@ -1,0 +1,79 @@
+<div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; position: relative; overflow: hidden; margin-bottom: 30px;">
+  <div style="position: relative; z-index: 2; padding: 20px 10px;">
+    <h1 style="color: white; font-weight: 900; font-size: 32px; margin-bottom: 8px;">🏀 COURT MATRIX</h1>
+    <p style="opacity: 0.8; margin-bottom: 24px; font-size: 16px;">5대5 농구 전술 시뮬레이션 및 선수 경기 스탯 기록 관리 엔진</p>
+    
+    <div style="display: flex; gap: 12px;">
+      <a href="/game/create" class="btn btn-orange" style="text-decoration: none;">⚡ 경기 만들기</a>
+      <a href="/players" class="btn" style="background: rgba(255,255,255,0.15); color: white; text-decoration: none;">🏃 플레이어 정보 보기</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="font-size: 20px; margin-top: 0; margin-bottom: 20px; color: #1e293b; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+    📋 최근 경기 시뮬레이션 기록
+  </h3>
+
+  <% if (games.length === 0) { %>
+    <p style="color: #94a3b8; text-align: center; padding: 50px 0;">아직 진행된 경기 기록이 없습니다. 새로운 경기를 만들어보세요!</p>
+  <% } else { %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% games.forEach(game => { %>
+        <% 
+          // 1. 각 팀의 총 점수 합산 연산
+          const scoreA = game.teamAPlayers.reduce((sum, p) => sum + p.points, 0);
+          const scoreB = game.teamBPlayers.reduce((sum, p) => sum + p.points, 0);
+
+          // 2. 승패 여부에 따른 뱃지 스타일 정의
+          let badgeA = '';
+          let badgeB = '';
+
+          if (scoreA > scoreB) {
+            badgeA = '<span style="color: #2563eb; font-weight: 900; margin-left: 6px; font-size: 14px;">[승]</span>';
+            badgeB = '<span style="color: #dc2626; font-weight: 900; margin-left: 6px; font-size: 14px;">[패]</span>';
+          } else if (scoreB > scoreA) {
+            badgeA = '<span style="color: #dc2626; font-weight: 900; margin-left: 6px; font-size: 14px;">[패]</span>';
+            badgeB = '<span style="color: #2563eb; font-weight: 900; margin-left: 6px; font-size: 14px;">[승]</span>';
+          } else {
+            badgeA = '<span style="color: #475569; font-weight: 900; margin-left: 6px; font-size: 14px;">[무]</span>';
+            badgeB = '<span style="color: #475569; font-weight: 900; margin-left: 6px; font-size: 14px;">[무]</span>';
+          }
+        %>
+        
+        <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: transform 0.2s, box-shadow 0.2s;">
+          
+          <div>
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+              <%= new Date(game.createdAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute:'2-digit' }) %>
+            </div>
+            <h4 style="margin: 0; font-size: 18px; color: #1e293b; font-weight: 800;">
+              <%= game.gameName %>
+            </h4>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 20px; background: #f8fafc; padding: 10px 24px; border-radius: 30px; border: 1px solid #f1f5f9;">
+            <div style="text-align: right; min-width: 100px;">
+              <span style="font-weight: 700; color: #334155;"><%= game.teamAName %></span>
+              <%- badgeA %> </div>
+            
+            <div style="font-size: 20px; font-weight: 900; color: #1e293b; letter-spacing: 2px;">
+              <%= scoreA %> : <%= scoreB %>
+            </div>
+
+            <div style="text-align: left; min-width: 100px;">
+              <%- badgeB %> <span style="font-weight: 700; color: #334155;"><%= game.teamBName %></span>
+            </div>
+          </div>
+
+          <div>
+            <a href="/game/<%= game._id %>" class="btn" style="background: #1e293b; color: white; padding: 8px 16px; font-size: 13px; border-radius: 6px; text-decoration: none; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+              상세 리포트 📊
+            </a>
+          </div>
+
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

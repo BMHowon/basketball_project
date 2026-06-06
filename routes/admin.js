@@ -1,8 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
-const adminLayout = "../views/layouts/admin";
-const adminLayout2 = "../views/layouts/admin-nologout";
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
 const Player = require("../models/Player");
@@ -10,63 +8,106 @@ const Game = require("../models/Game");
 const jwt = require("jsonwebtoken");
 const jwtSecret = process.env.JWT_SECRET;
 
+const mainLayout = "../views/layouts/main.ejs";
+
 /**
- * Check Login (토큰 검증 미들웨어)
+ * 로그인 검증 미들웨어
  */
 const checkLogin = (req, res, next) => {
   const token = req.cookies.token;
-
   if (!token) {
-    res.redirect("/admin");
-  } else {
-    try {
-      const decoded = jwt.verify(token, jwtSecret);
-      req.userId = decoded.userId;
-      next();
-    } catch (error) {
-      res.redirect("/admin");
-    }
+    return res.redirect("/login");
+  }
+  try {
+    const decoded = jwt.verify(token, jwtSecret);
+    req.userId = decoded.userId;
+    next();
+  } catch (error) {
+    res.clearCookie("token");
+    return res.redirect("/login");
   }
 };
 
 /**
- * GET /admin (로그인 화면)
+ * GET /login (로그인 화면)
  */
 router.get(
-  "/admin",
+  "/login",
   asyncHandler(async (req, res) => {
-    const locals = {
-      title: "관리자 로그인",
-    };
-    res.render("admin/index", { locals, layout: adminLayout2 });
+    const locals = { title: "로그인" };
+    res.render("login", { locals, layout: mainLayout, isAuthPage: true });
   }),
 );
 
 /**
- * POST /admin
- * 관리자 로그인 체크 (admin / 1234 하드코딩 버전)
+ * POST /login (로그인 처리)
  */
 router.post(
-  "/admin",
+  "/login",
+  asyncHandler(async (req, res) => {
+    const { username, password } = req.body;
+    const user = await User.findOne({ username });
+
+    if (!user) {
+      return res
+        .status(401)
+        .send(
+          "<script>alert('존재하지 않는 아이디입니다.'); history.back();</script>",
+        );
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res
+        .status(401)
+        .send(
+          "<script>alert('비밀번호가 틀렸습니다.'); history.back();</script>",
+        );
+    }
+
+    const token = jwt.sign({ userId: user._id }, jwtSecret);
+    res.cookie("token", token, { httpOnly: true });
+    res.redirect("/");
+  }),
+);
+
+/**
+ * GET /register (회원가입 화면)
+ */
+router.get(
+  "/register",
+  asyncHandler(async (req, res) => {
+    const locals = { title: "회원가입" };
+    res.render("register", { locals, layout: mainLayout, isAuthPage: true });
+  }),
+);
+
+/**
+ * POST /register (회원가입 처리)
+ */
+router.post(
+  "/register",
   asyncHandler(async (req, res) => {
     const { username, password } = req.body;
 
-    // 1. 아이디와 비밀번호를 하드코딩으로 검증
-    if (username === "admin" && password === "1234") {
-      // 2. 가상의 유저 ID 혹은 고정된 문자열로 JWT 토큰 생성 (보내주신 구조 유지)
-      // 하드코딩 로그인이므로 DB 조회 없이 고정된 더미 ID("adminUser")를 토큰에 주입합니다.
-      const token = jwt.sign({ userId: "adminUser" }, jwtSecret);
+    try {
+      const existingUser = await User.findOne({ username });
+      if (existingUser) {
+        return res
+          .status(400)
+          .send(
+            "<script>alert('이미 사용 중인 아이디입니다.'); history.back();</script>",
+          );
+      }
 
-      // 3. 토큰을 쿠키에 저장
-      res.cookie("token", token, { httpOnly: true });
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await User.create({ username, password: hashedPassword });
 
-      // 4. 로그인 성공 후 메인 화면으로 이동
-      return res.redirect("/");
-    } else {
-      // 아이디나 비밀번호가 틀렸을 때 예외 처리
-      return res
-        .status(401)
-        .json({ message: "아이디 또는 비밀번호가 일치하지 않습니다." });
+      res.send(
+        "<script>alert('회원가입이 완료되었습니다! 로그인해 주세요.'); location.href='/login';</script>",
+      );
+    } catch (error) {
+      res.status(500).send("회원가입 중 오류가 발생했습니다.");
     }
   }),
 );
@@ -76,68 +117,68 @@ router.post(
  */
 router.get("/logout", (req, res) => {
   res.clearCookie("token");
-  res.redirect("/");
+  res.redirect("/login");
 });
 
 /**
- * GET /players
- * [화면 2] 플레이어 정보 입력 및 보기 화면 (로그인 필수)
+ * GET /players (플레이어 정보 보기 + 추가 양식 통합)
  */
 router.get(
   "/players",
   checkLogin,
   asyncHandler(async (req, res) => {
-    const locals = {
-      title: "플레이어 정보 관리",
-    };
+    const locals = { title: "플레이어 로스터 관리" };
     const players = await Player.find({}).sort({ backNumber: 1 });
-    res.render("admin/players", { locals, players, layout: adminLayout });
+    res.render("players", {
+      locals,
+      players,
+      layout: mainLayout,
+      isAuthPage: false,
+    });
   }),
 );
 
 /**
- * POST /players/add
- * [화면 2 기능] 플레이어 등록 실행 (등번호를 Key로 사용)
+ * POST /players/add (플레이어 추가 기능)
  */
 router.post(
   "/players/add",
   checkLogin,
   asyncHandler(async (req, res) => {
     const { name, age, gender, height, weight, backNumber } = req.body;
-
-    const newPlayer = new Player({
-      name,
-      age,
-      gender,
-      height,
-      weight,
-      backNumber,
-    });
-
-    await Player.create(newPlayer);
-    res.redirect("/players");
+    try {
+      await Player.create({ name, age, gender, height, weight, backNumber });
+      res.redirect("/players");
+    } catch (error) {
+      res
+        .status(400)
+        .send(
+          "<script>alert('등록 실패: 등번호가 중복되었거나 데이터가 올바르지 않습니다.'); history.back();</script>",
+        );
+    }
   }),
 );
 
 /**
- * GET /game/create
- * [화면 3] 게임 데이터 입력 화면 (로그인 필수)
+ * GET /game/create (경기 만들기 화면)
  */
 router.get(
   "/game/create",
   checkLogin,
   asyncHandler(async (req, res) => {
-    const locals = {
-      title: "새 경기 대진 만들기",
-    };
+    const locals = { title: "새 경기 대진 만들기" };
     const players = await Player.find({}).sort({ backNumber: 1 });
-    res.render("admin/game-create", { locals, players, layout: adminLayout });
+    res.render("game-create", {
+      locals,
+      players,
+      layout: mainLayout,
+      isAuthPage: false,
+    });
   }),
 );
 
 /**
- * POST /game/create
- * [화면 3 기능] 농구 경기 4쿼터 시뮬레이션 데이터 자동 가공 및 저장
+ * POST /game/create (경기 시뮬레이션 연산 및 저장)
  */
 router.post(
   "/game/create",
@@ -146,7 +187,6 @@ router.post(
     const { gameName, teamAName, teamBName, teamAPlayers, teamBPlayers } =
       req.body;
 
-    // 농구 전문 스탯 난수 자동 생성 헬퍼 함수
     const simulateStats = async (playerIds) => {
       const stats = [];
       const ids = Array.isArray(playerIds) ? playerIds : [playerIds];
@@ -158,11 +198,11 @@ router.post(
           stats.push({
             backNumber: player.backNumber,
             name: player.name,
-            points: Math.floor(Math.random() * 21) + 4, // 득점: 4~24점
-            assists: Math.floor(Math.random() * 8) + 1, // 어시스트: 1~8개
-            rebounds: Math.floor(Math.random() * 10) + 2, // 리바운드: 2~11개
-            steals: Math.floor(Math.random() * 5), // 스틸: 0~4개
-            blocks: Math.floor(Math.random() * 4), // 블록: 0~3개
+            points: Math.floor(Math.random() * 21) + 4,
+            assists: Math.floor(Math.random() * 8) + 1,
+            rebounds: Math.floor(Math.random() * 10) + 2,
+            steals: Math.floor(Math.random() * 5),
+            blocks: Math.floor(Math.random() * 4),
           });
         }
       }

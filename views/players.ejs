@@ -1,0 +1,67 @@
+<div style="display: grid; grid-template-columns: 340px 1fr; gap: 25px; margin-top: 10px;">
+  
+  <div class="card" style="height: fit-content; position: sticky; top: 20px; margin-bottom: 0;">
+    <h3 style="font-size: 18px; margin-top: 0; margin-bottom: 18px; color: #1e293b; font-weight: 800;">🏃 선수 신규 등록</h3>
+    <form action="/players/add" method="POST">
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">등번호 (고유 번호)</label>
+        <input type="number" name="backNumber" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="No." required>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">선수 이름</label>
+        <input type="text" name="name" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="이름 입력" required>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">나이</label>
+        <input type="number" name="age" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="세" required>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">성별</label>
+        <select name="gender" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" required>
+          <option value="남성">남성</option>
+          <option value="여성">여성</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">신장 (cm)</label>
+        <input type="number" name="height" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="cm" required>
+      </div>
+      <div style="margin-bottom: 20px;">
+        <label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px; color:#475569;">체중 (kg)</label>
+        <input type="number" name="weight" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="kg" required>
+      </div>
+      <button type="submit" class="btn btn-orange" style="width:100%; padding:12px; font-weight:700; border:none; border-radius:6px; cursor:pointer; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);">스쿼드 명단에 등록</button>
+    </form>
+  </div>
+
+  <div class="card" style="margin-bottom: 0;">
+    <h3 style="font-size: 18px; margin-top: 0; margin-bottom: 18px; color: #1e293b; font-weight: 800;">📋 등록된 선수단 로스터</h3>
+    <% if(players.length === 0) { %>
+      <p style="color:#94a3b8; text-align:center; padding: 60px 0;">현재 등록된 선수가 없습니다. 왼쪽 서식에서 선수를 먼저 등록해 주세요!</p>
+    <% } else { %>
+      <table style="width:100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 2px solid #edf2f7; color: #475569; font-size: 14px;">
+            <th style="padding: 12px 8px;">등번호</th>
+            <th style="padding: 12px 8px;">이름</th>
+            <th style="padding: 12px 8px;">나이</th>
+            <th style="padding: 12px 8px;">성별</th>
+            <th style="padding: 12px 8px;">신장/체중</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% players.forEach(player => { %>
+            <tr style="border-bottom: 1px solid #edf2f7; font-size: 15px;">
+              <td style="padding: 14px 8px; font-weight:800; color:#f97316;">No.<%= player.backNumber %></td>
+              <td style="padding: 14px 8px;"><strong><%= player.name %></strong></td>
+              <td style="padding: 14px 8px;"><%= player.age %>세</td>
+              <td style="padding: 14px 8px;"><%= player.gender %></td>
+              <td style="padding: 14px 8px; color: #64748b;"><%= player.height %>cm / <%= player.weight %>kg</td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+</div>
