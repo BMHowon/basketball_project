@@ -1,0 +1,108 @@
+<div class="card">
+  <h2 style="font-size: 22px; margin-bottom: 24px; border-bottom:2px solid #f1f5f9; padding-bottom:10px;">⚡ 가상 매치 메이킹 엔진</h2>
+  <form id="basketballForm">
+    
+    <div style="margin-bottom: 20px;">
+      <label style="display:block; font-weight:600; margin-bottom:6px;">경기 이벤트 세션명</label>
+      <input type="text" name="gameName" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="게임 이름 입력" required>
+    </div>
+    
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:30px;">
+      <div>
+        <label style="display:block; font-weight:600; margin-bottom:6px;">TEAM A 명칭</label>
+        <input type="text" name="teamAName" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="팀 이름 입력" required>
+      </div>
+      <div>
+        <label style="display:block; font-weight:600; margin-bottom:6px;">TEAM B 명칭</label>
+        <input type="text" name="teamBName" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" placeholder="팀 이름 입력" required>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
+      <div>
+        <h3 style="color:#1e3a8a; font-size:16px; margin-bottom:15px;">🔵 TEAM A 로스터 (5명)</h3>
+        <% for(let i=1; i<=5; i++) { %>
+          <select name="teamAPlayers" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #e2e8f0; border-radius:6px;" required>
+            <option value="" hidden>플레이어 선택</option>
+            <% players.forEach(p => { %>
+              <option value="<%= p._id %>">[No.<%= p.backNumber %>] <%= p.name %></option>
+            <% }) %>
+          </select>
+        <% } %>
+      </div>
+
+      <div>
+        <h3 style="color:#b91c1c; font-size:16px; margin-bottom:15px;">🔴 TEAM B 로스터 (5명)</h3>
+        <% for(let i=1; i<=5; i++) { %>
+          <select name="teamBPlayers" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #e2e8f0; border-radius:6px;" required>
+            <option value="" hidden>플레이어 선택</option>
+            <% players.forEach(p => { %>
+              <option value="<%= p._id %>">[No.<%= p.backNumber %>] <%= p.name %></option>
+            <% }) %>
+          </select>
+        <% } %>
+      </div>
+    </div>
+
+    <button type="button" id="btnSimulate" class="btn btn-orange" style="width:100%; font-size:16px; margin-top:25px; padding:15px;">🏀 엔터프라이즈 경기 시뮬레이션 가동</button>
+  </form>
+</div>
+
+<div id="sim-overlay" style="display:none;">
+  <div>
+    <div class="spinner"></div>
+    <h2 id="statusLabel" style="color:white; font-size:22px; font-weight:600;">게임 시뮬레이터 진행중... (1Q ~ 4Q 연산 처리)</h2>
+    <div id="wrapperAction" style="display:none; margin-top:25px;">
+      <h1 style="color:#22c55e; font-size:36px; font-weight:900; margin-bottom:20px;">🎉 게임 종료!</h1>
+      <a href="#" id="lnkResult" class="btn btn-orange" style="font-size:16px; padding:14px 28px;">게임 데이터 보기</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('btnSimulate').addEventListener('click', async () => {
+    const form = document.getElementById('basketballForm');
+    if(!form.checkValidity()) {
+      alert('모든 기입 항목과 5대5 팀원 선출을 완료해 주세요.');
+      return;
+    }
+
+    const overlay = document.getElementById('sim-overlay');
+    const statusLabel = document.getElementById('statusLabel');
+    const wrapperAction = document.getElementById('wrapperAction');
+    const spinner = document.querySelector('.spinner');
+
+    overlay.style.display = 'flex';
+
+    // 폼 원격 직렬화 비동기 전송
+    const formData = new FormData(form);
+    const bodyPayload = {
+      gameName: formData.get('gameName'),
+      teamAName: formData.get('teamAName'),
+      teamBName: formData.get('teamBName'),
+      teamAPlayers: formData.getAll('teamAPlayers'),
+      teamBPlayers: formData.getAll('teamBPlayers')
+    };
+
+    const res = await fetch('/game/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyPayload)
+    });
+    const parsed = await res.json();
+
+    // 3초 지연 가상 연산 연출
+    setTimeout(() => {
+      spinner.style.display = 'none';
+      statusLabel.style.display = 'none';
+      
+      if(parsed.success) {
+        document.getElementById('lnkResult').href = `/game/${parsed.gameId}`;
+        wrapperAction.style.display = 'block';
+      } else {
+        alert('서버 엔진 연산 에러');
+        overlay.style.display = 'none';
+      }
+    }, 3000);
+  });
+</script>

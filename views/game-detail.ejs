@@ -1,0 +1,86 @@
+<% 
+  let sumA = game.teamAPlayers.reduce((acc, p) => acc + p.points, 0);
+  let sumB = game.teamBPlayers.reduce((acc, p) => acc + p.points, 0);
+%>
+
+<div class="card" style="text-align: center; background: radial-gradient(circle at top right, #1e293b, #0f172a); color: white; padding: 40px 20px;">
+  <span style="background: var(--point-orange); color: white; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight:700;">FINAL SCORE SHEET</span>
+  <h1 style="color: white; font-size: 30px; margin: 15px 0 5px 0;"><%= game.gameName %></h1>
+  <p style="color: #94a3b8; font-size: 13px;">타임스탬프: <%= new Date(game.createdAt).toLocaleString() %></p>
+  
+  <div style="display: flex; justify-content: center; align-items: center; gap: 60px; margin-top: 30px;">
+    <div>
+      <h2 style="color: #60a5fa; font-size: 24px; margin-bottom: 10px;"><%= game.teamAName %></h2>
+      <div style="font-size: 64px; font-weight: 900; color: white;"><%= sumA %></div>
+    </div>
+    <div style="font-size: 28px; font-weight: bold; color: #475569;">:</div>
+    <div>
+      <h2 style="color: #f87171; font-size: 24px; margin-bottom: 10px;"><%= game.teamBName %></h2>
+      <div style="font-size: 64px; font-weight: 900; color: white;"><%= sumB %></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="color: #2563eb; font-size: 18px; margin-bottom: 15px;">🔵 <%= game.teamAName %> 스탯 디테일</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>선수명</th>
+        <th>득점(PTS)</th>
+        <th>어시스트(AST)</th>
+        <th>리바운드(REB)</th>
+        <th>스틸(STL)</th>
+        <th>블록(BLK)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% game.teamAPlayers.forEach(p => { %>
+        <tr>
+          <td><strong><%= p.backNumber %></strong></td>
+          <td><%= p.name %></td>
+          <td style="font-weight: 700; color: var(--point-orange);"><%= p.points %></td>
+          <td><%= p.assists %></td>
+          <td><%= p.rebounds %></td>
+          <td><%= p.steals %></td>
+          <td><%= p.blocks %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="color: #dc2626; font-size: 18px; margin-bottom: 15px;">🔴 <%= game.teamBName %> 스탯 디테일</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>선수명</th>
+        <th>득점(PTS)</th>
+        <th>어시스트(AST)</th>
+        <th>리바운드(REB)</th>
+        <th>스틸(STL)</th>
+        <th>블록(BLK)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% game.teamBPlayers.forEach(p => { %>
+        <tr>
+          <td><strong><%= p.backNumber %></strong></td>
+          <td><%= p.name %></td>
+          <td style="font-weight: 700; color: var(--point-orange);"><%= p.points %></td>
+          <td><%= p.assists %></td>
+          <td><%= p.rebounds %></td>
+          <td><%= p.steals %></td>
+          <td><%= p.blocks %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align: center; margin-top: 30px;">
+  <a href="/" class="btn btn-primary">🏠 스타트 보드로 복귀</a>
+</div>
